@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "(g++) построение parser.cpp",
+            "type": "shell",
+            "command": "g++.exe",
+            "args": [
+                "-g",// компиляция с отладочной информацией
+                "-DDUMP_LIGHT",
+                "-I./parser",
+                "./parser/parser.cpp",
+                "-I./tree_expr",
+                "./tree_expr/tree.cpp",
+                "-I./vars",
+                "./vars/variables.cpp",
+                "-o",
+                "parser.exe"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": "$gcc"
+        }
+    ]
+}
