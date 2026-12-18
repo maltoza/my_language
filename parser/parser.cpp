@@ -210,13 +210,147 @@ node_t* get_brack(void) {
 }
 
 
-int main(void) {
-    system("del /Q Graphviz\\*.gv");
-    system("del /Q Graphviz\\*.svg");
+// считывание кода, создание массива токенов
+PARS_MES rd_tokens(FILE* code_file, code* cd) {
+    char val[WORD_LEN] = {};
+    char c;
+    tree_node_type_t tk_type = TREE_NODE_T_NONE;
+    tree_node_op tk_val;
+    int var_id;
+    char* end;
+    size_t i = 0;
+    size_t count_points = 0;
+    while ((c = getc(code_file)) != EOF) {
+        if (c == ';') {
+            tk_type = TREE_NODE_T_OP;
+            tk_val = TREE_NODE_OP_SEMIC;
+        }
+        // если не пробельный символ или конец строки
+        if (!isspace(c)) {
+            // первичное определение типа токена (строка пустая)
+            if (i == 0) {
+                if (isalpha(c)) {
+                    tk_type = TREE_NODE_T_VAR;
+                } else if (isdigit(c)) {
+                    tk_type = TREE_NODE_T_NUM;
+                }else if (c == ';' || c == '(' || c == ')' || c == '$' || c == '=' || c =='+') {
+                    tk_type = TREE_NODE_T_OP;
+                } else {
+                    syntax_error(__LINE__);
+                }
+            }
+            // считывание значения токена
+            switch (tk_type) {
+                case TREE_NODE_T_NUM:
+                    while (('0' <= c && c <= '9') || c == '.') {
+                        if (c == EOF) syntax_error(__LINE__);
+                        if (c == '.') count_points++;
+                        if (count_points > 1) syntax_error(__LINE__);
+                        else {
+                            val[i] = c;
+                            i++;
+                        }
+                        c = getc(code_file);
+                    }
+                    count_points = 0;
+                    break;
+                case TREE_NODE_T_VAR: 
+                    val[i] = c;
+                    i++;
+                    break;
+                case TREE_NODE_T_OP:
+                    val[i] = c;
+                    i++;
+                    c = getc(code_file);
+                default:
+                    break;
+                }
+        } 
+        if (isspace(c) || c == EOF) {
+            if (cd->capacity >= sizeof(cd->tkns)) {
+                cd->tkns = (token_t*)realloc(cd->tkns, 2 * cd->capacity);
+                if (cd->tkns == NULL) syntax_error(__LINE__);
+                cd->capacity = 2 * cd->capacity;
+            }
 
-    node_t* res = get_expr("while(ak>35)cd=2+3;cd0=45+35;$");
+            if (tk_type == TREE_NODE_T_VAR || tk_type == TREE_NODE_T_OP) {
+                if (!strcmp(val, "if")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_IF;
+                } else if (!strcmp(val, ";")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_SEMIC;
+                } else if (!strcmp(val, "+")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_ADD;
+                } else if (!strcmp(val, "=")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_AP;
+                } else if (!strcmp(val, "(")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_EN_BRACK;
+                } else if (!strcmp(val, ")")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_CL_BRACK;
+                } else if (!strcmp(val, "$")) {
+                    tk_type = TREE_NODE_T_OP;
+                    tk_val = TREE_NODE_OP_END;
+                }
+            }
+            
+            switch (tk_type) {
+                case TREE_NODE_T_NUM:
+                    cd->tkns[cd->p].val.val_num = strtod(val, &end);
+                    break;
+                case TREE_NODE_T_OP:
+                    cd->tkns[cd->p].val.val_op = tk_val;
+                    break;
+                case TREE_NODE_T_VAR:
+                    var_add_name(&cd->vrs, val, &var_id);
+                    cd->tkns[cd->p].val.val_var_id = var_id;
+                    break;
+                default:
+                    syntax_error(__LINE__);
+                    break;
+            }
+            
+            cd->tkns[cd->p].type = tk_type;
+            cd->p++;
+            i = 0;
+            memset(val, '\0', sizeof(val));
+        }
+    }
 
-    return 0;
+    return PARS_MES_OK;
+}
+
+PARS_MES code_ctor(code** cd) {
+    *cd = (code*)calloc(1, sizeof(code));
+    (*cd)->tkns = (token_t*)calloc(1, sizeof(token_t));
+    (*cd)->capacity = sizeof((*cd)->tkns);
+    (*cd)->p = 0;
+    (*cd)->vrs = {};
+
+    return PARS_MES_OK;
 }
 
 
+int main(void) {
+    //system("del /Q Graphviz\\*.gv");
+    //system("del /Q Graphviz\\*.svg");
+    printf("\n\n\n");  
+    code* cd;
+    FILE* file = fopen("expr.txt", "r");
+    if (file == NULL) syntax_error(__LINE__);
+    code_ctor(&cd);
+
+    rd_tokens(file, cd);
+
+    for (int i = 0; i < cd->p; i++) {
+        printf("%d %d\n", cd->tkns[i].type, cd->tkns[i].val.val_num);
+    }
+
+    //node_t* res = get_expr(cd);
+
+    return 0;
+}
