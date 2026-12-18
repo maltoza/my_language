@@ -268,7 +268,7 @@ TREE_MES tree_gv_print_node(FILE* file_gv, node_t* node, vars_t* vrs) {
     // получение значения
     if(node->elem.type == TREE_NODE_T_OP) {
         switch(node->elem.val.val_op) {
-            case TREE_NODE_OP_EQ:
+            case TREE_NODE_OP_AP:
                 strcpy_s(vl, WORD_LEN, "=");
                 break; 
             case TREE_NODE_OP_ADD:
@@ -283,27 +283,21 @@ TREE_MES tree_gv_print_node(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_DIV:
                 strcpy_s(vl, WORD_LEN, ":");
                 break;
-            case TREE_NODE_OP_POW:
-                strcpy_s(vl, WORD_LEN, "^");
+            case TREE_NODE_OP_IF:
+                strcpy_s(vl, WORD_LEN, "if");
                 break;
-            case TREE_NODE_OP_COS:
-                strcpy_s(vl, WORD_LEN, "cos");
+            case TREE_NODE_OP_WHILE:
+                strcpy_s(vl, WORD_LEN, "while");
                 break;
-            case TREE_NODE_OP_SIN:
-                strcpy_s(vl, WORD_LEN, "sin");
-                break;
-            case TREE_NODE_OP_TAN:
-                strcpy_s(vl, WORD_LEN, "tan");
-                break;
-            case TREE_NODE_OP_CTAN:
-                strcpy_s(vl, WORD_LEN, "ctan");
-                break;
-            case TREE_NODE_OP_LN:
-                strcpy_s(vl, WORD_LEN, "ln");
-                break;    
-            case TREE_NODE_OP_LOG:
-                strcpy_s(vl, WORD_LEN, "log");
-                break;   
+            case TREE_NODE_OP_EQ:
+                strcpy_s(vl, WORD_LEN, "==");
+                break;  
+            case TREE_NODE_OP_MORE:
+                strcpy_s(vl, WORD_LEN, ">");
+                break;  
+            case TREE_NODE_OP_LESS:
+                strcpy_s(vl, WORD_LEN, "<");
+                break;  
             default:
                 RETURN_ERROR(TREE_MES_NODE_T_INVAL);
                 break;
@@ -365,7 +359,7 @@ TREE_MES tree_gv_print_node_light(FILE* file_gv, node_t* node, vars_t* vrs) {
     // получение значения
     if(node->elem.type == TREE_NODE_T_OP) {
         switch(node->elem.val.val_op) {
-            case TREE_NODE_OP_EQ:
+            case TREE_NODE_OP_AP:
                 strcpy_s(vl, WORD_LEN, "=");
                 break;  
             case TREE_NODE_OP_ADD:
@@ -380,26 +374,23 @@ TREE_MES tree_gv_print_node_light(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_DIV:
                 strcpy_s(vl, WORD_LEN, ":");
                 break;
-            case TREE_NODE_OP_POW:
-                strcpy_s(vl, WORD_LEN, "^");
+            case TREE_NODE_OP_SEMIC:
+                strcpy_s(vl, WORD_LEN, ";");
                 break;
-            case TREE_NODE_OP_COS:
-                strcpy_s(vl, WORD_LEN, "cos");
+            case TREE_NODE_OP_IF:
+                strcpy_s(vl, WORD_LEN, "if");
                 break;
-            case TREE_NODE_OP_SIN:
-                strcpy_s(vl, WORD_LEN, "sin");
+            case TREE_NODE_OP_WHILE:
+                strcpy_s(vl, WORD_LEN, "while");
                 break;
-            case TREE_NODE_OP_TAN:
-                strcpy_s(vl, WORD_LEN, "tan");
-                break;
-            case TREE_NODE_OP_CTAN:
-                strcpy_s(vl, WORD_LEN, "ctan");
-                break;
-            case TREE_NODE_OP_LN:
-                strcpy_s(vl, WORD_LEN, "ln");
-                break;      
-            case TREE_NODE_OP_LOG:
-                strcpy_s(vl, WORD_LEN, "log");
+            case TREE_NODE_OP_EQ:
+                strcpy_s(vl, WORD_LEN, "==");
+                break;  
+            case TREE_NODE_OP_MORE:
+                strcpy_s(vl, WORD_LEN, ">");
+                break;  
+            case TREE_NODE_OP_LESS:
+                strcpy_s(vl, WORD_LEN, "<");
                 break;  
             default:
                 RETURN_ERROR(TREE_MES_NODE_T_INVAL);
