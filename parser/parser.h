@@ -9,9 +9,6 @@ enum PARS_MES {
     PARS_MES_OK,
 };
 
-const char* s;
-int p;
-vars_t vrs;
 
 // структура одного токена
 typedef struct {
@@ -27,16 +24,17 @@ struct code {
     size_t capacity;     // количество выделенного места
 };
 
-node_t* get_expr(const char* str);
-node_t* get_if(void);
-node_t* get_op(void);
-node_t* get_while(void);
-node_t* get_comp(void);
-node_t* get_num(void);
-node_t* get_var(void);
-node_t* get_approp(void);
-node_t* get_addit(void);
-node_t* get_multip(void);
-node_t* get_brack(void);
+node_t* get_expr(code* cd);
+node_t* get_if(code* cd);
+node_t* get_op(code* cd);
+node_t* get_while(code* cd);
+node_t* get_comp(code* cd);
+node_t* get_num(code* cd);
+node_t* get_var(code* cd);
+node_t* get_approp(code* cd);
+node_t* get_addit(code* cd);
+node_t* get_multip(code* cd);
+node_t* get_brack(code* cd);
+PARS_MES code_ctor(code** cd);
 PARS_MES rd_tokens(FILE* code_file, code* cd);
 int syntax_error(int line);
