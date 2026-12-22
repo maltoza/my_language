@@ -5,7 +5,7 @@
 #include <string.h>
 
 #define WORD_LEN 30
-#define VAR_MAX 5
+#define VAR_MAX 10
 
 enum VAR_MES {
     VAR_MES_OK = 0,

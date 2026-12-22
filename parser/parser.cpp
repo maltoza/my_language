@@ -32,6 +32,22 @@ node_t* get_expr(code* cd) {
     return val;
 }
 
+node_t* get_op(code* cd) {
+    node_t* val;
+    if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_IF) {
+        val = get_if(cd);
+    } else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_WHILE) {
+        val = get_while(cd);
+    } else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_PRINT) {
+        val = get_print(cd);
+    } else {
+        val =  get_approp(cd);
+    }
+
+    return val;
+}
+
+
 node_t* get_if(code* cd) {
     node_elem_t new_elem;
     cd->p++;
@@ -50,19 +66,22 @@ node_t* get_if(code* cd) {
 }
   
 
-node_t* get_op(code* cd) {
-    node_t* val;
-    if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_IF) {
-        val = get_if(cd);
-    } else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_WHILE) {
-        val = get_while(cd);
-    } else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_PRINT) {
-        val = get_print(cd);
-    } else {
-        val =  get_approp(cd);
-    }
+node_t* get_while(code* cd) {
+    node_elem_t new_elem;
+    cd->p++;
 
-    return val;
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_EN_BRACK) syntax_error(__LINE__);
+    cd->p++;
+    node_t* val = get_comp(cd);
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) syntax_error(__LINE__);
+    cd->p++;
+    node_t* val2 = get_op(cd);
+
+    new_elem.type = TREE_NODE_T_OP;
+    new_elem.val.val_op = TREE_NODE_OP_WHILE;
+
+    return tree_node_new(&new_elem, val, val2);
+
 }
 
 
@@ -103,69 +122,6 @@ node_t* get_print(code* cd) {
 }
 
 
-node_t* get_while(code* cd) {
-    node_elem_t new_elem;
-    cd->p++;
-
-    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_EN_BRACK) syntax_error(__LINE__);
-    cd->p++;
-    node_t* val = get_comp(cd);
-    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) syntax_error(__LINE__);
-    cd->p++;
-    node_t* val2 = get_op(cd);
-
-    new_elem.type = TREE_NODE_T_OP;
-    new_elem.val.val_op = TREE_NODE_OP_WHILE;
-
-    return tree_node_new(&new_elem, val, val2);
-
-}
-
-node_t* get_pow(code* cd) {
-    node_t* val;
-    node_elem_t new_elem;
-    node_t* val2;
-    val = NULL;
-
-    while (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_POW) {
-        cd->p++;
-
-        if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val2 = get_num(cd);
-        if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val2 = get_var(cd);
-
-        new_elem.type = TREE_NODE_T_OP;
-        new_elem.val.val_op = TREE_NODE_OP_POW;
-
-        val = tree_node_new(&new_elem, val, val2);
-    }
-    
-
-    return val;
-}
-
-node_t* get_comp(code* cd) {
-    node_t* val;
-    node_elem_t new_elem;
-    node_t* val2;
-    if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val = get_num(cd);
-    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val = get_var(cd);
-    else syntax_error(__LINE__);
-
-    if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_MORE) new_elem.val.val_op = TREE_NODE_OP_MORE;
-    else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_LESS) new_elem.val.val_op = TREE_NODE_OP_LESS;
-    else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_EQ) new_elem.val.val_op = TREE_NODE_OP_EQ;
-    else syntax_error(__LINE__);
-    cd->p++;
-
-    new_elem.type = TREE_NODE_T_OP;
-    
-    if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val2 = get_num(cd);
-    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val2 = get_var(cd);
-    else syntax_error(__LINE__);
-
-    return tree_node_new(&new_elem, val, val2);
-}
-
 node_t* get_approp(code* cd) {
     node_elem_t new_elem;
     node_t* val = get_var(cd);
@@ -176,27 +132,32 @@ node_t* get_approp(code* cd) {
     cd->p++;
     new_elem.type = TREE_NODE_T_OP;
     new_elem.val.val_op = TREE_NODE_OP_AP;
-
+    
     return tree_node_new(&new_elem, val, val2);
 }
 
-node_t* get_num(code* cd) {
-    node_elem_t new_node_elem;
-    new_node_elem.type = TREE_NODE_T_NUM;
-    new_node_elem.val.val_num = cd->tkns[cd->p].val.val_num;
-    cd->p++;
 
-    return tree_node_new(&new_node_elem, NULL, NULL);
-}
-
-
-node_t* get_var(code* cd) {
-    node_elem_t new_node_elem;
-    new_node_elem.type = TREE_NODE_T_VAR;
-    var_find_name(&cd->vrs, cd->vrs.vr[cd->tkns[cd->p].val.val_var_id].name, &(new_node_elem.val.val_var_id));
+node_t* get_comp(code* cd) {
+    node_t* val;
+    node_elem_t new_elem;
+    node_t* val2;
+    if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val = get_num(cd);
+    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val = get_var(cd);
+    else syntax_error(__LINE__);
+    
+    if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_MORE) new_elem.val.val_op = TREE_NODE_OP_MORE;
+    else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_LESS) new_elem.val.val_op = TREE_NODE_OP_LESS;
+    else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_EQ) new_elem.val.val_op = TREE_NODE_OP_EQ;
+    else syntax_error(__LINE__);
     cd->p++;
     
-    return tree_node_new(&new_node_elem, NULL, NULL);
+    new_elem.type = TREE_NODE_T_OP;
+    
+    if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val2 = get_num(cd);
+    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val2 = get_var(cd);
+    else syntax_error(__LINE__);
+    
+    return tree_node_new(&new_elem, val, val2);
 }
 
 
@@ -224,13 +185,14 @@ node_t* get_addit(code* cd) {
     return val;
 }
 
+
 node_t* get_multip(code* cd) {
-    node_t* val = get_brack(cd);
+    node_t* val = get_pow(cd);
     node_elem_t new_elem;
     while (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_MUL || cd->tkns[cd->p].val.val_op == TREE_NODE_OP_DIV) {
         int op = cd->tkns[cd->p].val.val_op;
         cd->p++;
-        node_t* val2 = get_brack(cd);
+        node_t* val2 = get_pow(cd);
         new_elem.type = TREE_NODE_T_OP;
         if (op == TREE_NODE_OP_MUL) new_elem.val.val_op = TREE_NODE_OP_MUL;
         else if (op == TREE_NODE_OP_DIV) new_elem.val.val_op = TREE_NODE_OP_DIV;
@@ -242,6 +204,34 @@ node_t* get_multip(code* cd) {
     return val;
 }
 
+node_t* get_pow(code* cd) {
+    node_t* val;
+    node_elem_t new_elem;
+    node_t* val2;
+    val = NULL;
+
+    if (cd->tkns[cd->p].type == TREE_NODE_T_OP && cd->tkns[cd->p].val.val_op == TREE_NODE_OP_EN_BRACK) val = get_brack(cd);
+    else if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val = get_num(cd);
+    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val = get_var(cd);
+
+    while (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_POW) {
+        cd->p++;
+
+        if (cd->tkns[cd->p].type == TREE_NODE_T_OP && cd->tkns[cd->p].val.val_op == TREE_NODE_OP_EN_BRACK) val = get_brack(cd);
+        else if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val2 = get_num(cd);
+        else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val2 = get_var(cd);
+
+        new_elem.type = TREE_NODE_T_OP;
+        new_elem.val.val_op = TREE_NODE_OP_POW;
+
+        val = tree_node_new(&new_elem, val, val2);
+    }
+    
+
+    return val;
+}
+
+
 node_t* get_brack(code* cd) {
     node_t* val;
     node_elem_t new_elem;
@@ -249,23 +239,34 @@ node_t* get_brack(code* cd) {
     if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_EN_BRACK) {
         cd->p++;
         val = get_addit(cd);
-        assert(cd->tkns[cd->p].val.val_op == TREE_NODE_OP_CL_BRACK);
+        if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) syntax_error(__LINE__);
         cd->p++;
         return val;
-    } 
-    else if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val = get_num(cd);
-    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val = get_var(cd);
-
-    if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_POW) {
-        new_elem.type = TREE_NODE_T_OP;
-        new_elem.val.val_op = TREE_NODE_OP_POW;
-        val2 = get_pow(cd);
-        val2->branch_ptr[0] = val;
-        val = val2;
     } 
 
     return val;
 }
+
+
+node_t* get_num(code* cd) {
+    node_elem_t new_node_elem;
+    new_node_elem.type = TREE_NODE_T_NUM;
+    new_node_elem.val.val_num = cd->tkns[cd->p].val.val_num;
+    cd->p++;
+
+    return tree_node_new(&new_node_elem, NULL, NULL);
+}
+
+
+node_t* get_var(code* cd) {
+    node_elem_t new_node_elem;
+    new_node_elem.type = TREE_NODE_T_VAR;
+    var_find_name(&cd->vrs, cd->vrs.vr[cd->tkns[cd->p].val.val_var_id].name, &(new_node_elem.val.val_var_id));
+    cd->p++;
+    
+    return tree_node_new(&new_node_elem, NULL, NULL);
+}
+
 
 
 // считывание кода, создание массива токенов
@@ -329,7 +330,10 @@ PARS_MES rd_tokens(FILE* code_file, code* cd) {
         if ((isspace(c) || c == EOF) && val[0] != '\0') {
             if (cd->capacity >= sizeof(cd->tkns)) {
                 cd->tkns = (token_t*)realloc(cd->tkns, 2 * cd->capacity);
-                if (cd->tkns == NULL) syntax_error(__LINE__);
+                if (cd->tkns == NULL) {
+                    printf("\nCan't reallocate memory\n");
+                    syntax_error(__LINE__);
+                }
                 cd->capacity = 2 * cd->capacity;
             }
             
@@ -379,6 +383,18 @@ PARS_MES code_ctor(code** cd) {
     return PARS_MES_OK;
 }
 
+PARS_MES code_dtor(code** cd, node_t** node) {
+    node_delete(node);
+    (*cd)->p = 0;
+    (*cd)->capacity = 0;
+
+    free((*cd)->tkns);
+    free((*cd));
+    *cd = NULL;
+
+    return PARS_MES_OK;
+}
+
 
 int main(void) {
     system("del /Q Graphviz\\*.gv");
@@ -395,8 +411,10 @@ int main(void) {
     // for (int i = 0; i < cd->p; i++) {
     //     printf("%d %d\n", cd->tkns[i].type, cd->tkns[i].val.val_num);
     // }
-
     node_t* res = get_expr(cd);
+
+    code_dtor(&cd, &res);
+
 
     return 0;
 }

@@ -66,5 +66,6 @@ node_t* get_addit(code* cd);
 node_t* get_multip(code* cd);
 node_t* get_brack(code* cd);
 PARS_MES code_ctor(code** cd);
+PARS_MES code_dtor(code** cd, node_t** node);
 PARS_MES rd_tokens(FILE* code_file, code* cd);
 int syntax_error(int line);

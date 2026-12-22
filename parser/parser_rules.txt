@@ -1,0 +1,13 @@
+expr ::= {op}*'$'
+op ::= {if|while|print|approp}+
+if ::= "if"'('comp')'op
+while ::= "while"'('comp')'op
+print ::= "print"'('var')'';'
+approp ::= var'='addit';'
+comp ::= [var|num]['>'|'=='|'<'][var|num]
+addit ::= multip{['+'|'-']multip}+
+multip ::= pow{['*'|':']pow}+
+pow ::= [brack|num|var]{'^'[brack|num|var]}+
+brack ::= '('addit')'
+num ::= ['0'-'9']*
+var ::= ['a'-'z'|'A'-'Z']['a'-'z'|'A'-'Z'|'0'-'9']

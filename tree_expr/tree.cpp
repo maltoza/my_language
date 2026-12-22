@@ -127,6 +127,22 @@ TREE_MES tree_delete(tree_t* tr, node_t** node) {
     return TREE_MES_OK;
 }
 
+TREE_MES node_delete(node_t** node) {
+    assert(node != NULL);
+    // рекурсивный вызов
+    for (size_t i = 0; i < TREE_BRANCH_COUNT; i++) {
+        if ((*node)->branch_ptr[i] != NULL) {
+            node_delete(&((*node)->branch_ptr[i]));
+        }
+    }
+    
+    // освобождение памяти node
+    free(*node);
+    *node = NULL;
+    //TREE_ASSERT(tr);
+    return TREE_MES_OK;
+}
+
 /* вставка элемента в дерево
 tr - указатель на структуру дерева
 val - узел: значение
