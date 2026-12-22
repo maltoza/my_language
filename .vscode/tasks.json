@@ -2,7 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "(g++) построение parser.cpp",
+            "label": "(g++) построение main.cpp",
             "type": "shell",
             "command": "g++.exe",
             "args": [
@@ -14,8 +14,9 @@
                 "./tree_expr/tree.cpp",
                 "-I./vars",
                 "./vars/variables.cpp",
+                "main.cpp",
                 "-o",
-                "parser.exe"
+                "main.exe"
             ],
             "group": "build",
             "presentation": {

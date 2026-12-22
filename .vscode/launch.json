@@ -8,8 +8,8 @@
             "name": "(gdb) Launch compilator.exe",
             "type": "cppdbg",
             "request": "launch",
-            "preLaunchTask": "(g++) построение parser.cpp",
-            "program": "${workspaceFolder}/parser.exe",
+            "preLaunchTask": "(g++) построение main.cpp",
+            "program": "${workspaceFolder}/main.exe",
             "args": [
             ],
             "stopAtEntry": false,
