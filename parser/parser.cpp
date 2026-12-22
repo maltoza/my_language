@@ -11,7 +11,6 @@ int syntax_error(int line) {
     abort();
 }
 
-
 node_t* get_expr(code* cd) {
     char filename_svg[WORD_LEN];
     cd->p = 0;
@@ -24,6 +23,11 @@ node_t* get_expr(code* cd) {
         val = tree_node_new(&new_elem, val, val2);
         tree_get_graph(filename_svg, val, &(cd->vrs));
     }
+
+    new_elem.type = TREE_NODE_T_OP;
+    new_elem.val.val_op = TREE_NODE_OP_END;
+    val = tree_node_new(&new_elem, val, NULL);
+    tree_get_graph(filename_svg, val, &(cd->vrs));
     
     return val;
 }
@@ -36,6 +40,7 @@ node_t* get_if(code* cd) {
     node_t* val = get_comp(cd);
     if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) syntax_error(__LINE__);
     cd->p++;
+
     node_t* val2 = get_op(cd);
 
     new_elem.type = TREE_NODE_T_OP;
@@ -43,6 +48,7 @@ node_t* get_if(code* cd) {
 
     return tree_node_new(&new_elem, val, val2);
 }
+  
 
 node_t* get_op(code* cd) {
     node_t* val;
@@ -50,12 +56,52 @@ node_t* get_op(code* cd) {
         val = get_if(cd);
     } else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_WHILE) {
         val = get_while(cd);
+    } else if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_PRINT) {
+        val = get_print(cd);
     } else {
         val =  get_approp(cd);
     }
 
     return val;
 }
+
+
+node_t* get_print(code* cd) {
+    node_t* val = NULL;
+    node_elem_t new_elem = {};
+    node_t* val2 = NULL;
+    cd->p++;
+
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_EN_BRACK) syntax_error(__LINE__);
+    cd->p++;
+
+    val = get_var(cd);
+
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_COMA) syntax_error(__LINE__);
+    cd->p++;
+
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) {
+        if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val2 = get_num(cd);
+        else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val2 = get_var(cd);
+        else syntax_error(__LINE__);
+
+        new_elem.type = TREE_NODE_T_OP;
+        new_elem.val.val_op = TREE_NODE_OP_COMA;
+        val = tree_node_new(&new_elem, val, val2);
+    }
+
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) syntax_error(__LINE__);
+    cd->p++;
+
+    new_elem.type = TREE_NODE_T_OP;
+    new_elem.val.val_op = TREE_NODE_OP_PRINT;
+
+    if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_SEMIC) syntax_error(__LINE__);
+    cd->p++;
+
+    return tree_node_new(&new_elem, val, NULL);
+}
+
 
 node_t* get_while(code* cd) {
     node_elem_t new_elem;
@@ -73,6 +119,28 @@ node_t* get_while(code* cd) {
 
     return tree_node_new(&new_elem, val, val2);
 
+}
+
+node_t* get_pow(code* cd) {
+    node_t* val;
+    node_elem_t new_elem;
+    node_t* val2;
+    val = NULL;
+
+    while (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_POW) {
+        cd->p++;
+
+        if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val2 = get_num(cd);
+        if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val2 = get_var(cd);
+
+        new_elem.type = TREE_NODE_T_OP;
+        new_elem.val.val_op = TREE_NODE_OP_POW;
+
+        val = tree_node_new(&new_elem, val, val2);
+    }
+    
+
+    return val;
 }
 
 node_t* get_comp(code* cd) {
@@ -175,16 +243,26 @@ node_t* get_multip(code* cd) {
 }
 
 node_t* get_brack(code* cd) {
-    node_t* val = {};
+    node_t* val;
+    node_elem_t new_elem;
+    node_t* val2;
     if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_EN_BRACK) {
         cd->p++;
         val = get_addit(cd);
         assert(cd->tkns[cd->p].val.val_op == TREE_NODE_OP_CL_BRACK);
         cd->p++;
         return val;
-    }
-    if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) return get_num(cd);
-    if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) return get_var(cd);
+    } 
+    else if (cd->tkns[cd->p].type == TREE_NODE_T_NUM) val = get_num(cd);
+    else if (cd->tkns[cd->p].type == TREE_NODE_T_VAR) val = get_var(cd);
+
+    if (cd->tkns[cd->p].val.val_op == TREE_NODE_OP_POW) {
+        new_elem.type = TREE_NODE_T_OP;
+        new_elem.val.val_op = TREE_NODE_OP_POW;
+        val2 = get_pow(cd);
+        val2->branch_ptr[0] = val;
+        val = val2;
+    } 
 
     return val;
 }
@@ -213,8 +291,9 @@ PARS_MES rd_tokens(FILE* code_file, code* cd) {
                     tk_type = TREE_NODE_T_VAR;
                 } else if (isdigit(c)) {
                     tk_type = TREE_NODE_T_NUM;
-                }else if (c == ';' || c == '(' || c == ')' || c == '$' || c == '=' 
-                    || c =='+' || c == '>' || c == '<' ) {
+                } else if (c == ';' || c == '(' || c == ')' || c == '$' || c == '=' 
+                    || c == '+' || c == '-' || c == '*' || c == ':' || c == '^' 
+                    || c == '>' || c == '<' || c == ',') {
                     tk_type = TREE_NODE_T_OP;
                 } else {
                     syntax_error(__LINE__);
@@ -247,49 +326,20 @@ PARS_MES rd_tokens(FILE* code_file, code* cd) {
                     break;
                 }
         } 
-        if (isspace(c) || c == EOF) {
+        if ((isspace(c) || c == EOF) && val[0] != '\0') {
             if (cd->capacity >= sizeof(cd->tkns)) {
                 cd->tkns = (token_t*)realloc(cd->tkns, 2 * cd->capacity);
                 if (cd->tkns == NULL) syntax_error(__LINE__);
                 cd->capacity = 2 * cd->capacity;
             }
-
-            //TODO arr = { {str name, enum}, {if,tree no}}
             
             if (tk_type == TREE_NODE_T_VAR || tk_type == TREE_NODE_T_OP) {
-                if (!strcmp(val, "if")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_IF;
-                } else if (!strcmp(val, "while")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_WHILE;
-                } else if (!strcmp(val, ";")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_SEMIC;
-                } else if (!strcmp(val, "+")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_ADD;
-                } else if (!strcmp(val, "=")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_AP;
-                } else if (!strcmp(val, "(")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_EN_BRACK;
-                } else if (!strcmp(val, ")")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_CL_BRACK;
-                } else if (!strcmp(val, ">")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_MORE;
-                } else if (!strcmp(val, "<")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_LESS;
-                } else if (!strcmp(val, "==")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_EQ;
-                } else if (!strcmp(val, "$")) {
-                    tk_type = TREE_NODE_T_OP;
-                    tk_val = TREE_NODE_OP_END;
+                for (int i = 0; i < NUM_INSTR; i++) {
+                    if (!strcmp(oprs[i].name, val)) {
+                        tk_type = TREE_NODE_T_OP;
+                        tk_val = oprs[i].op_num;
+                        break;
+                    }
                 }
             }
             
@@ -331,8 +381,9 @@ PARS_MES code_ctor(code** cd) {
 
 
 int main(void) {
-    //system("del /Q Graphviz\\*.gv");
-    //system("del /Q Graphviz\\*.svg");
+    system("del /Q Graphviz\\*.gv");
+    system("del /Q Graphviz\\*.svg");
+
     printf("\n\n\n");  
     code* cd;
     FILE* file = fopen("expr.txt", "r");
@@ -341,9 +392,9 @@ int main(void) {
 
     rd_tokens(file, cd);
 
-    for (int i = 0; i < cd->p; i++) {
-        printf("%d %d\n", cd->tkns[i].type, cd->tkns[i].val.val_num);
-    }
+    // for (int i = 0; i < cd->p; i++) {
+    //     printf("%d %d\n", cd->tkns[i].type, cd->tkns[i].val.val_num);
+    // }
 
     node_t* res = get_expr(cd);
 

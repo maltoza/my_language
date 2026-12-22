@@ -29,7 +29,7 @@ typedef enum {
     TREE_NODE_T_OP = 0,
     TREE_NODE_T_VAR,
     TREE_NODE_T_NUM,
-    TREE_NODE_T_NONE, //TODO убрать none
+    TREE_NODE_T_NONE,
 } tree_node_type_t;
 
 typedef enum {
@@ -37,7 +37,7 @@ typedef enum {
     TREE_NODE_OP_SUB,
     TREE_NODE_OP_DIV,
     TREE_NODE_OP_MUL,
-    TREE_NODE_OP_SQRT,
+    TREE_NODE_OP_POW,
     TREE_NODE_OP_AP,
     TREE_NODE_OP_EQ,
     TREE_NODE_OP_LESS,
@@ -47,6 +47,8 @@ typedef enum {
     TREE_NODE_OP_SEMIC,
     TREE_NODE_OP_EN_BRACK,
     TREE_NODE_OP_CL_BRACK,
+    TREE_NODE_OP_PRINT,
+    TREE_NODE_OP_COMA,
     TREE_NODE_OP_END,
 } tree_node_op;
 

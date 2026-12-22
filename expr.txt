@@ -1,3 +1,5 @@
-ab = 3 ;
-cd0 = 45 + 35 ;
+k = 10 ;
+while ( k > 30 )
+    ab = k ^ 0.5 ;
+print ( abs , k ) ;
 $

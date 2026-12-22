@@ -283,11 +283,23 @@ TREE_MES tree_gv_print_node(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_DIV:
                 strcpy_s(vl, WORD_LEN, ":");
                 break;
+            case TREE_NODE_OP_POW:
+                strcpy_s(vl, WORD_LEN, "^");
+                break;
             case TREE_NODE_OP_IF:
                 strcpy_s(vl, WORD_LEN, "if");
                 break;
             case TREE_NODE_OP_WHILE:
                 strcpy_s(vl, WORD_LEN, "while");
+                break;
+            case TREE_NODE_OP_PRINT:
+                strcpy_s(vl, WORD_LEN, "print");
+            case TREE_NODE_OP_SEMIC:
+                strcpy_s(vl, WORD_LEN, ";");
+                break;
+            case TREE_NODE_OP_COMA:
+                strcpy_s(vl, WORD_LEN, ",");
+                break;
                 break;
             case TREE_NODE_OP_EQ:
                 strcpy_s(vl, WORD_LEN, "==");
@@ -298,6 +310,9 @@ TREE_MES tree_gv_print_node(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_LESS:
                 strcpy_s(vl, WORD_LEN, "<");
                 break;  
+            case TREE_NODE_OP_END:
+                strcpy_s(vl, WORD_LEN, "$");
+                break; 
             default:
                 RETURN_ERROR(TREE_MES_NODE_T_INVAL);
                 break;
@@ -374,14 +389,23 @@ TREE_MES tree_gv_print_node_light(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_DIV:
                 strcpy_s(vl, WORD_LEN, ":");
                 break;
+            case TREE_NODE_OP_POW:
+                strcpy_s(vl, WORD_LEN, "^");
+                break;
             case TREE_NODE_OP_SEMIC:
                 strcpy_s(vl, WORD_LEN, ";");
+                break;
+            case TREE_NODE_OP_COMA:
+                strcpy_s(vl, WORD_LEN, ",");
                 break;
             case TREE_NODE_OP_IF:
                 strcpy_s(vl, WORD_LEN, "if");
                 break;
             case TREE_NODE_OP_WHILE:
                 strcpy_s(vl, WORD_LEN, "while");
+                break;
+            case TREE_NODE_OP_PRINT:
+                strcpy_s(vl, WORD_LEN, "print");
                 break;
             case TREE_NODE_OP_EQ:
                 strcpy_s(vl, WORD_LEN, "==");
@@ -392,6 +416,9 @@ TREE_MES tree_gv_print_node_light(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_LESS:
                 strcpy_s(vl, WORD_LEN, "<");
                 break;  
+            case TREE_NODE_OP_END:
+                strcpy_s(vl, WORD_LEN, "$");
+                break; 
             default:
                 RETURN_ERROR(TREE_MES_NODE_T_INVAL);
                 break;
