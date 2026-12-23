@@ -56,7 +56,7 @@ node_t* get_if(code* cd) {
     node_t* val = get_comp(cd);
     if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) syntax_error(__LINE__);
     cd->p++;
-
+    
     node_t* val2 = get_op(cd);
 
     new_elem.type = TREE_NODE_T_OP;
@@ -328,7 +328,7 @@ PARS_MES rd_tokens(FILE* code_file, code* cd) {
                 }
         } 
         if ((isspace(c) || c == EOF) && val[0] != '\0') {
-            if (cd->capacity >= sizeof(cd->tkns)) {
+            if (cd->num_elems * sizeof(token_t) == cd->capacity) {
                 cd->tkns = (token_t*)realloc(cd->tkns, 2 * cd->capacity);
                 if (cd->tkns == NULL) {
                     printf("\nCan't reallocate memory\n");
@@ -364,6 +364,7 @@ PARS_MES rd_tokens(FILE* code_file, code* cd) {
             }
             
             cd->tkns[cd->p].type = tk_type;
+            cd->num_elems++;
             cd->p++;
             i = 0;
             memset(val, '\0', sizeof(val));
@@ -376,7 +377,8 @@ PARS_MES rd_tokens(FILE* code_file, code* cd) {
 PARS_MES code_ctor(code** cd) {
     *cd = (code*)calloc(1, sizeof(code));
     (*cd)->tkns = (token_t*)calloc(1, sizeof(token_t));
-    (*cd)->capacity = sizeof((*cd)->tkns);
+    (*cd)->num_elems = 1;
+    (*cd)->capacity = sizeof(token_t);
     (*cd)->p = 0;
     (*cd)->vrs = {};
 
