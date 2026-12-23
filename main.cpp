@@ -16,6 +16,7 @@ int main(void) {
     // for (int i = 0; i < cd->p; i++) {
     //     printf("%d %d\n", cd->tkns[i].type, cd->tkns[i].val.val_num);
     // }
+    
     node_t* res = get_expr(cd);
 
     code_dtor(&cd, &res);

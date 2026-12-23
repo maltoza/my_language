@@ -1,6 +1,6 @@
 expr ::= {op}*'$'
 op ::= {if|while|print|approp}+
-if ::= "if"'('comp')'op
+if ::= "if"'('comp')''{'{op}*'}'
 while ::= "while"'('comp')'op
 print ::= "print"'('var')'';'
 approp ::= var'='addit';'

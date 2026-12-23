@@ -40,6 +40,7 @@ typedef enum {
     TREE_NODE_OP_POW,
     TREE_NODE_OP_AP,
     TREE_NODE_OP_EQ,
+    TREE_NODE_OP_NOT_EQ,
     TREE_NODE_OP_LESS,
     TREE_NODE_OP_MORE,
     TREE_NODE_OP_IF,
@@ -49,6 +50,9 @@ typedef enum {
     TREE_NODE_OP_CL_BRACK,
     TREE_NODE_OP_PRINT,
     TREE_NODE_OP_COMA,
+    TREE_NODE_OP_HLT,
+    TREE_NODE_OP_EN_BD,
+    TREE_NODE_OP_CL_BD,
     TREE_NODE_OP_END,
 } tree_node_op;
 

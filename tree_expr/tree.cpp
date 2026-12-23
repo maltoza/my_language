@@ -310,6 +310,10 @@ TREE_MES tree_gv_print_node(FILE* file_gv, node_t* node, vars_t* vrs) {
                 break;
             case TREE_NODE_OP_PRINT:
                 strcpy_s(vl, WORD_LEN, "print");
+                break;
+            case TREE_NODE_OP_HLT:
+                strcpy_s(vl, WORD_LEN, "hlt");
+                break;
             case TREE_NODE_OP_SEMIC:
                 strcpy_s(vl, WORD_LEN, ";");
                 break;
@@ -320,6 +324,9 @@ TREE_MES tree_gv_print_node(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_EQ:
                 strcpy_s(vl, WORD_LEN, "==");
                 break;  
+            case TREE_NODE_OP_NOT_EQ:
+                strcpy_s(vl, WORD_LEN, "!=");
+                break; 
             case TREE_NODE_OP_MORE:
                 strcpy_s(vl, WORD_LEN, ">");
                 break;  
@@ -423,9 +430,15 @@ TREE_MES tree_gv_print_node_light(FILE* file_gv, node_t* node, vars_t* vrs) {
             case TREE_NODE_OP_PRINT:
                 strcpy_s(vl, WORD_LEN, "print");
                 break;
+            case TREE_NODE_OP_HLT:
+                strcpy_s(vl, WORD_LEN, "hlt");
+                break;
             case TREE_NODE_OP_EQ:
                 strcpy_s(vl, WORD_LEN, "==");
-                break;  
+                break;
+            case TREE_NODE_OP_NOT_EQ:
+                strcpy_s(vl, WORD_LEN, "!=");
+                break;   
             case TREE_NODE_OP_MORE:
                 strcpy_s(vl, WORD_LEN, ">");
                 break;  

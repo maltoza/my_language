@@ -46,9 +46,13 @@ static oper oprs[NUM_INSTR] = {
     {.name = "=", .op_num = TREE_NODE_OP_AP},
     {.name = "(", .op_num = TREE_NODE_OP_EN_BRACK},
     {.name = ")", .op_num = TREE_NODE_OP_CL_BRACK},
+    {.name = "{", .op_num = TREE_NODE_OP_EN_BD},
+    {.name = "}", .op_num = TREE_NODE_OP_CL_BD},
     {.name = ">", .op_num = TREE_NODE_OP_MORE},
     {.name = "<", .op_num = TREE_NODE_OP_LESS},
     {.name = "==", .op_num = TREE_NODE_OP_EQ},
+    {.name = "!=", .op_num = TREE_NODE_OP_NOT_EQ},
+    {.name = "?", .op_num = TREE_NODE_OP_HLT},
     {.name = "$", .op_num = TREE_NODE_OP_END},
 };
 
