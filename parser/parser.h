@@ -1,3 +1,6 @@
+#ifndef PARSER_H
+#define PARSER_H
+
 #include <stdio.h>
 #include <assert.h>
 #include <ctype.h>
@@ -74,3 +77,5 @@ PARS_MES code_ctor(code** cd);
 PARS_MES code_dtor(code** cd, node_t** node);
 PARS_MES rd_tokens(FILE* code_file, code* cd);
 int syntax_error(int line);
+
+#endif

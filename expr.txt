@@ -1,6 +1,4 @@
-a = 1 ;
-b = 3 ;
-c = 2 ;
-d = b ^ 2 - 4 * a * c ;
-x1 = (0 - b - d ^ 0.5 ) : 2 : a ;
+One_solution = 1 ;
+b = 2 ;
+print ( One_solution , b ) ;
 $

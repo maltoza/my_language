@@ -14,6 +14,16 @@
                 "./tree_expr/tree.cpp",
                 "-I./vars",
                 "./vars/variables.cpp",
+                "-I./assembly",
+                "./assembly/assembly.cpp",
+                "./processor/proc/proc.cpp",
+                "./processor/proc/stack/stack.cpp",
+                "-I./processor/proc",
+                "-I./processor/proc/stack",
+                "./processor/compilator/compilator.cpp",                
+                "./processor/compilator/labels.cpp",
+                "-I./processor/compilator",
+
                 "main.cpp",
                 "-o",
                 "main.exe"

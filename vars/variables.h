@@ -16,6 +16,7 @@ enum VAR_MES {
 struct var_t {
     char name[WORD_LEN];
     double value;
+    size_t reg_num;
 };
 
 struct vars_t {
