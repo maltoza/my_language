@@ -42,7 +42,7 @@ CMPL_ERROR compile_cmd_param(const char* const cmd_asm, const char* const param_
 CMPL_ERROR write(FILE* const file_bin, const int cmd_bin, const int param, const int flag);
 
 int comp(char* comp_file, char* bin_file) {
-    printf("Start compiling file %s\n", comp_file);
+    //printf("Start compiling file %s\n", comp_file);
     FILE* file_asm = fopen(comp_file, "r");
     if (file_asm == NULL) {
         RETURN_ERROR(CMPL_ERROR_FILE_OPEN);
@@ -113,7 +113,7 @@ int comp(char* comp_file, char* bin_file) {
 
     fclose(file_asm);
     fclose(file_bin);
-    printf("file created %s\n", bin_file);
+    //printf("file created %s\n", bin_file);
     return 0;
 }
 

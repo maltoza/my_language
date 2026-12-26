@@ -15,10 +15,11 @@ typedef enum {
 typedef struct {
     size_t num_labs;
     vars_t* vrs;
+    size_t num;
+    int lbs[100];
 }  asm_t;
 
 ASSEMBLY_MES asm_ctor (asm_t** asmb);
 ASSEMBLY_MES write_file(code* cd, asm_t* asmb, node_t* nd, char* filename);
 ASSEMBLY_MES write_file_recurs(code* cd, asm_t* asmb, node_t* nd, FILE* file);
-
 #endif // ASSEMBLY_H

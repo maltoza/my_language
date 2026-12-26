@@ -14,7 +14,7 @@
 #define BUF_CANARY_END 126
 #define STCK_FILE_DUMP "stck_dump.txt"
 
-#define STCK_PRINT_ERROR(stck_err_code) printf("%s error (%d) %s:%d\n", __FILE__, stck_err_code, __FUNCTION__,  __LINE__)
+#define STCK_PRINT_ERROR(stck_err_code) printf("%s:%d error (%d) %s\n", __FILE__,  __LINE__, stck_err_code, __FUNCTION__)
 
 // тип элементов в стеке
 typedef double stck_el;

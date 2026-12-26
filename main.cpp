@@ -49,6 +49,6 @@ int main(void) {
 
     code_dtor(&cd, &res);
 
-
+    getchar();
     return 0;
 }

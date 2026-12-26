@@ -8,6 +8,7 @@
 ASSEMBLY_MES asm_ctor (asm_t** asmb) {
     (*asmb) = (asm_t*)calloc(1, sizeof(asm_t));
     (*asmb)->num_labs = 0;
+    (*asmb)->num = 0;
     (*asmb)->vrs = (vars_t*)calloc(1, sizeof(vars_t));
 
     return ASSEMBLY_MES_OK;
@@ -16,7 +17,6 @@ ASSEMBLY_MES asm_ctor (asm_t** asmb) {
 // запись в ассемблер файл
 ASSEMBLY_MES write_file(code* cd, asm_t* asmb, node_t* nd, char* filename) {
     FILE* file = fopen(filename, "w");
-    
     write_file_recurs(cd, asmb, nd, file);
     fprintf(file, "HLT\n");
 
@@ -25,6 +25,7 @@ ASSEMBLY_MES write_file(code* cd, asm_t* asmb, node_t* nd, char* filename) {
 }
 
 ASSEMBLY_MES write_file_recurs(code* cd, asm_t* asmb, node_t* nd, FILE* file) {
+    int i = 0;
     if (nd->elem.type == TREE_NODE_T_NUM) {
         fprintf(file, "PUSH %g\n", nd->elem.val.val_num);
         return ASSEMBLY_MES_OK;
@@ -33,7 +34,7 @@ ASSEMBLY_MES write_file_recurs(code* cd, asm_t* asmb, node_t* nd, FILE* file) {
         int var_id;
         var_add_name(asmb->vrs, cd->vrs.vr[nd->elem.val.val_var_id].name, &var_id);
         r += var_id;
-        asmb->vrs->vr[nd->elem.val.val_var_id].reg_num = var_id;
+        asmb->vrs->vr[var_id].reg_num = var_id;
         fprintf(file, "PUSH R%cX\n", r);
         return ASSEMBLY_MES_OK;
     }
@@ -42,13 +43,19 @@ ASSEMBLY_MES write_file_recurs(code* cd, asm_t* asmb, node_t* nd, FILE* file) {
     if (nd->elem.type == TREE_NODE_T_OP) {
         if (nd->elem.val.val_op == TREE_NODE_OP_PRINT) {
             //TODO в переменную - сроку (0 1 2 реш) щзаписывать количество решений (в завис от енама)
-            if (nd->branch_ptr[0]->elem.val.val_op == TREE_NODE_OP_COMA) {
+            if (nd->branch_ptr[0]->elem.type == TREE_NODE_T_OP && nd->branch_ptr[0]->elem.val.val_op == TREE_NODE_OP_COMA) {
                 // мб find надо сделать
-                fprintf(file, "PRT %d\n", cd->vrs.vr[nd->branch_ptr[0]->branch_ptr[0]->elem.val.val_var_id].value);
-                fprintf(file, "PUSH %d\n", cd->vrs.vr[nd->branch_ptr[0]->branch_ptr[1]->elem.val.val_var_id].value);  
+                fprintf(file, "PRT %.0f\n", nd->branch_ptr[0]->branch_ptr[0]->elem.val.val_num);
+                if (nd->branch_ptr[0]->branch_ptr[1]->elem.type == TREE_NODE_T_VAR) {
+                    int var_id;
+                    var_add_name(asmb->vrs, cd->vrs.vr[ nd->branch_ptr[0]->branch_ptr[1]->elem.val.val_var_id].name, &var_id);
+                    fprintf(file, "PUSH R%cX\n", 'A' + asmb->vrs->vr[var_id].reg_num);                
+                } else {
+                    fprintf(file, "PUSH %d\n", nd->branch_ptr[0]->branch_ptr[1]->elem.val.val_num);
+                }
                 fprintf(file, "OUT\n");
             } else {
-                fprintf(file, "PRT %d\n", cd->vrs.vr[nd->branch_ptr[0]->elem.val.val_var_id].value);
+                fprintf(file, "PRT %.0f\n", nd->branch_ptr[0]->elem.val.val_num);
             }
             return ASSEMBLY_MES_OK;
         } else if (nd->elem.val.val_op == TREE_NODE_OP_HLT) {
@@ -58,10 +65,17 @@ ASSEMBLY_MES write_file_recurs(code* cd, asm_t* asmb, node_t* nd, FILE* file) {
             write_file_recurs(cd, asmb, nd->branch_ptr[1], file);
             char r = 'A';
             int var_id = 0;
-            var_add_name(asmb->vrs, cd->vrs.vr[nd->branch_ptr[0]->elem.val.val_var_id].name, &var_id);
+            var_add_name(asmb->vrs, cd->vrs.vr[nd->branch_ptr[0]->elem.val.val_var_id].name, &var_id); // TODO сделана замена отн рабочей версии add на find
             r += var_id;
+            asmb->vrs->vr[var_id].reg_num = var_id;
             fprintf(file, "POP R%cX\n", r);
             return ASSEMBLY_MES_OK;
+        } else if (nd->elem.val.val_op == TREE_NODE_OP_MORE || nd->elem.val.val_op == TREE_NODE_OP_LESS
+                    || nd->elem.val.val_op == TREE_NODE_OP_EQ || nd->elem.val.val_op == TREE_NODE_OP_NOT_EQ) {
+            asmb->lbs[asmb->num_labs] = asmb->num;
+            i = asmb->lbs[asmb->num_labs];
+            asmb->num++;
+            asmb->num_labs++; // TODO придумать че нить
         }
     }
 
@@ -70,25 +84,24 @@ ASSEMBLY_MES write_file_recurs(code* cd, asm_t* asmb, node_t* nd, FILE* file) {
         if (nd->branch_ptr[1] != NULL) write_file_recurs(cd, asmb, nd->branch_ptr[1], file);
     }
 
-    // переход к метке в сравнении
     if (nd->elem.type == TREE_NODE_T_OP) {
+        // переход к метке сравнения
         if (nd->elem.val.val_op == TREE_NODE_OP_MORE) {
-            asmb->num_labs++;
-            fprintf(file, "JBE %d:\n", asmb->num_labs);
+            fprintf(file, "JBE %d:\n", i);
         } else if (nd->elem.val.val_op == TREE_NODE_OP_LESS) {
-            asmb->num_labs++;
-            fprintf(file, "JAE %d:\n", asmb->num_labs);
+            fprintf(file, "JAE %d:\n", i);
         } else if (nd->elem.val.val_op == TREE_NODE_OP_EQ) {
-            asmb->num_labs++;
-            fprintf(file, "JNE %d:\n", asmb->num_labs);
+            fprintf(file, "JNE %d:\n", i);
+        } else if (nd->elem.val.val_op == TREE_NODE_OP_NOT_EQ) {
+            fprintf(file, "JE %d:\n", i);
         }
     }
 
     // выход из if'а 
     if (nd->elem.type == TREE_NODE_T_OP) {
         if (nd->elem.val.val_op == TREE_NODE_OP_IF) {
-            fprintf(file, "%d:\n", asmb->num_labs);
             asmb->num_labs--;
+            fprintf(file, "%d:\n", asmb->lbs[asmb->num_labs]);
         }
     }
 

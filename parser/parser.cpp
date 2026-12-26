@@ -111,7 +111,7 @@ node_t* get_print(code* cd) {
     if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_EN_BRACK) syntax_error(__LINE__);
     cd->p++;
 
-    val = get_var(cd);
+    val = get_num(cd);
 
     if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_CL_BRACK) {
         if (cd->tkns[cd->p].val.val_op != TREE_NODE_OP_COMA) syntax_error(__LINE__);

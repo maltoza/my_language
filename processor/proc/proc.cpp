@@ -13,7 +13,8 @@ enum PRT{
     PRT_ONESOL,
     PRT_FIRSTSOL,
     PRT_SECONDSOL,
-    PRT_INFSOL
+    PRT_INFSOL,
+    PRT_WRONGEQ
 };
 
 static PROC_ERROR jmp(processor* proc);
@@ -437,6 +438,10 @@ static PROC_ERROR prt(processor* proc) {
             break;
         case PRT_INFSOL:
             printf("Infinity number of solutions\n");
+            break;
+        case PRT_WRONGEQ:
+            printf("Wrong equation\n");
+            break;
     }
     proc->ip+=2;
 

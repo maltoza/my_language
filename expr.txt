@@ -1,4 +1,66 @@
-One_solution = 1 ;
-b = 2 ;
-print ( One_solution , b ) ;
+a = 1 ;
+b = 4 ;
+c = 4 ;
+d = b * b - 4 * a * c ;
+if ( a == 0 ) {
+    if ( b == 0 ) {
+        if ( c == 0 ) {
+            print ( 4 ) ;
+            ?
+        }
+        if ( c != 0 ) {
+            print ( 5 ) ;
+            ?
+        }
+    }
+    if ( b != 0 ) {
+        if ( c == 0 ) {
+            print ( 1 , 0 ) ;
+            ?
+        }
+        if ( c != 0 ) {
+            e = 0 - c : b ;
+            print ( 1 , e ) ;
+            ?
+        }
+    }
+}
+if ( a != 0 ) {
+    if ( b == 0 ) {
+        if ( c == 0 ) {
+            print ( 1 , 0 ) ;
+            ?
+        }
+        if ( c != 0 ) {
+            if ( c > 0 ) {
+                print ( 5 ) ;
+                ?
+            }
+            if ( c < 0 ) {
+                f = ( 0 - c : a ) ^ 0.5 ;
+                print ( 2 , f ) ;
+                g = 0 - ( 0 - c : a ) ^ 0.5 ;
+                print ( 3 , g ) ;
+                ?
+            }
+        }
+    }
+    if ( b != 0 ) {
+        if ( d < 0 ) {
+            print ( 5 ) ;
+            ?
+        }
+        if ( d == 0 ) {
+            h = ( 0 - b - d ^ 0.5 ) : 2 : a ;
+            print ( 1 , h ) ;
+            ?
+        }
+        if ( d > 0 ) {
+            i = ( 0 - b - d ^ 0.5 ) : 2 : a ;
+            print ( 2 , i ) ;
+            i = ( 0 - b + d ^ 0.5 ) : 2 : a ;
+            print ( 3 , i ) ;
+        }
+    }
+}
 $
